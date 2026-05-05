@@ -1,0 +1,73 @@
+#ifndef AUTO_AIM__TARGET_HPP
+#define AUTO_AIM__TARGET_HPP
+
+#include <Eigen/Dense>
+#include <chrono>
+#include <optional>
+#include <queue>
+#include <string>
+#include <vector>
+
+#include "armor.hpp"
+#include "tools/extended_kalman_filter.hpp"
+
+namespace auto_aim
+{
+
+class Target
+{
+public:
+  ArmorName name;
+  ArmorType armor_type;
+  ArmorPriority priority;
+  bool jumped;
+  int last_id;  // debug only
+  float distance;
+  Target() = default;
+  Target(
+    const Armor & armor, std::chrono::steady_clock::time_point t, double radius, int armor_num,
+    Eigen::VectorXd P0_dig);
+  Target(double x, double vyaw, double radius, double h);
+
+  void predict(std::chrono::steady_clock::time_point t);
+  void predict(double dt);
+  void update(const Armor & armor);
+
+  Eigen::VectorXd ekf_x() const;
+  const tools::ExtendedKalmanFilter & ekf() const;
+  std::vector<Eigen::Vector4d> armor_xyza_list() const;
+
+  void set_initial_omega(double w);
+
+  bool diverged();
+
+  bool convergened();
+
+  bool isinit = false;
+
+  bool checkinit();
+
+private:
+  double fixed_r_;  // 固定的旋转半径
+  int armor_num_;
+  int switch_count_;
+  int update_count_;
+  int virtual_update_count_ = 0;
+  int id_offset_ = 0;         // ID 映射校正偏移量（相对于实际高度排列）
+  double avg_z_[3] = {0, 0, 0};  // 每类 ID 对应的观测高度 EMA
+  int z_count_[3] = {0, 0, 0};   // 每类 ID 累积帧数
+
+  bool is_switch_, is_converged_;
+
+  tools::ExtendedKalmanFilter ekf_;
+  std::chrono::steady_clock::time_point t_;
+
+  void update_ypda(const Armor & armor, int id);  // yaw pitch distance angle
+
+  Eigen::Vector3d h_armor_xyz(const Eigen::VectorXd & x, int id) const;
+  Eigen::MatrixXd h_jacobian(const Eigen::VectorXd & x, int id) const;
+};
+
+}  // namespace auto_aim
+
+#endif  // AUTO_AIM__TARGET_HPP

@@ -1,0 +1,108 @@
+enemy_color: "red"
+# enemy_color: "blue"
+
+#####-----神经网络参数-----#####
+yolo_name: yolov8
+classify_model: assets/tiny_resnet.onnx
+yolo11_model_path: assets/yolo11.xml
+yolov8_model_path: assets/yolov8.xml
+yolov5_model_path: assets/yolov5.xml
+device: GPU
+min_confidence: 0.7
+use_traditional: true
+
+#####-----ROI-----#####
+roi: 
+  x: 420
+  y: 50
+  width: 600
+  height: 600
+
+use_roi: false
+
+#####-----传统方法参数-----#####
+threshold: 150
+max_angle_error: 45 # degree
+min_lightbar_ratio: 1.5
+max_lightbar_ratio: 20
+min_lightbar_length: 8
+min_armor_ratio: 1
+max_armor_ratio: 5
+max_side_ratio: 1.5
+max_rectangular_error: 25 # degree
+
+#####-----tracker参数-----#####
+min_detect_count: 5
+max_temp_lost_count: 1
+outpost_max_temp_lost_count: 75
+
+#####-----aimer参数-----#####
+yaw_offset: 10 # degree -2.5  向右为负
+pitch_offset: -3.0 # degree 2  向上为正
+comming_angle: 55 # degree
+leaving_angle: 20 # degree
+decision_speed: 8 # rad/s
+high_speed_delay_time: 0.01 # s
+low_speed_delay_time: 0.10 # s 
+
+#####-----shooter参数-----#####
+first_tolerance: 3 # 近距离射击容差，degree
+second_tolerance: 2 # 远距离射击容差，degree
+judge_distance: 2 #距离判断阈值
+auto_fire: true # 是否由自瞄控制射击
+
+camera_name: "hikrobot"
+exposure_ms: 0.6
+gain: 16.9
+vid_pid: "2bdf:0001"
+#  1  0  0
+#  0  1  0
+#  0  0  1
+R_gimbal2imubody: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+
+
+# 重投影误差: 0.0453px
+camera_matrix: [2489.7383897512514, 0, 667.6753988666527, 0, 2490.6960808066838, 571.05053143291263, 0, 0, 1]
+distort_coeffs: [-0.016304932582724346, 0.23092436762963142, 0.0011128599038257459, -0.0048370268354093211, 0]
+
+# 相机同理想情况的偏角: yaw-13.98 pitch1.41 roll-169.34 degree
+# 标定板到世界坐标系原点的水平距离: 0.63 m
+# 标定板同竖直摆放时的偏角: yaw-7.09 pitch-1.30 roll-168.10 degree
+# 相机同理想情况的偏角: yaw2.35 pitch1.66 roll-5.91 degree
+R_camera2gimbal: [-0.137650, 0.028330, 0.990080,-0.989453, 0.042008, -0.138775,-0.045526, -0.998740, 0.022248]
+t_camera2gimbal: [0.02754, 0.00291, -0.00688]# 重投影误差: 0.0453px
+
+#####-----cboard参数-----#####
+cboard_com_port: "/dev/gimbal"
+cboard_baudrate: 115200
+skip_cboard_crc: true
+# quaternion_canid: 0x100
+# bullet_speed_canid: 0x101
+# send_canid: 0xff
+# can_interface: "can0"
+
+#####-----gimbal参数-----#####
+com_port: "/dev/gimbal"
+yaw_kp: 0
+yaw_kd: 0
+pitch_kp: 0
+pitch_kd: 0
+
+#####-----planner-----#####
+fire_thresh_high_speed: 1e-3   # 高速旋转时使用较宽松的阈值
+fire_thresh_low_speed: 1e-9    # 低速/静止时使用较宽松的阈值
+
+max_yaw_acc: 100
+Q_yaw: [9e9, 0]
+R_yaw: [1]
+
+max_pitch_acc: 100
+Q_pitch: [9e9, 0]
+R_pitch: [1]
+
+#####-----buff_detector参数-----#####
+model: "assets/yolo11_buff_int8.xml"
+
+#####-----buff_aimer参数-----#####
+fire_gap_time: 0.700   # s
+predict_time: 0.120     # s
